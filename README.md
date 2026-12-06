@@ -5,7 +5,7 @@ It controls the scope over **USB or LAN**, captures waveforms (up to the full 24
 
 ![Main window](docs/screenshots/main-window.png)
 
-> **Status: v0.1.0 pre-release (Stage 1).** Everything listed below has been tested on a real DS1054Z
+> **Status: v0.1.1 pre-release (Stage 1).** Everything listed below has been tested on a real DS1054Z
 > with the 100 MHz and option unlocks (reports as DS1104Z, firmware 00.04.04.SP3), over USB and LAN.
 > Ripple tools (Stage 2) and serial decoding (Stage 3) are planned.
 
@@ -79,11 +79,22 @@ These were found while testing on firmware 00.04.04.SP3, and the app works aroun
 
 ## License and credits
 
-Rigol DS1054Z Control is © 2026 T. Carter, released under the [MIT License](LICENSE).
+Rigol DS1054Z Control is © 2026 T. Carter. It is **free and open-source software**, released under the
+[GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later). You may use it for any purpose,
+including commercial use, and study, share and change it. If you distribute it or a changed version,
+you must do so under the same license and make the source code available.
+
+Version 0.1.0 was released under the MIT License; from version 0.1.1 on, the GPL applies.
+
+**Additional permission (GPL-3.0 section 7):** as the copyright holder, T. Carter gives permission to
+combine this program with the IVI VISA.NET library (IviFoundation.Visa) and with any vendor VISA
+library (such as NI-VISA or R&S VISA), and to distribute the result, even though those libraries are
+not under the GPL. The GPL applies to this program's own code in all other respects.
+
 It uses ScottPlot and IVI VISA.NET; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 This project is not affiliated with or endorsed by RIGOL Technologies. "Rigol", "DS1054Z" and "UltraVision" are trademarks of their owner.
 
-This software is provided "as is", without warranty of any kind (see [LICENSE](LICENSE)). You use it at your own risk.
+This software is provided "as is", without warranty of any kind (see sections 15 and 16 of the [LICENSE](LICENSE)). You use it at your own risk.
 
 Contact: T. Carter, codeman.tcarter@protonmail.com

@@ -1,6 +1,7 @@
 // Rigol DS1054Z Control - MainWindow.FullCapture.cs
 // Full-memory capture (up to 24 Mpts), its plot, and saving it as CSV.
-// Copyright (c) 2026 T. Carter - MIT License
+// Copyright (C) 2026 T. Carter
+// Free software: GNU General Public License v3 or later (GPL-3.0-or-later). See LICENSE.
 
 using System;
 using System.Diagnostics;

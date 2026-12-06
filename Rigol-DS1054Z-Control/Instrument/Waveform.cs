@@ -1,6 +1,7 @@
 // Rigol DS1054Z Control - Waveform.cs
 // Waveform preamble (scaling) and a captured channel trace in seconds and volts.
-// Copyright (c) 2026 T. Carter - MIT License
+// Copyright (C) 2026 T. Carter
+// Free software: GNU General Public License v3 or later (GPL-3.0-or-later). See LICENSE.
 
 using System;
 using System.Globalization;

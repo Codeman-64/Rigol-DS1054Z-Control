@@ -2,7 +2,8 @@
 // Main window: connection, run control, screen capture and plot, screenshots, console.
 // Control panels: MainWindow.Controls.cs. Measurements: MainWindow.Measure.cs.
 // Full-memory capture: MainWindow.FullCapture.cs.
-// Copyright (c) 2026 T. Carter - MIT License
+// Copyright (C) 2026 T. Carter
+// Free software: GNU General Public License v3 or later (GPL-3.0-or-later). See LICENSE.
 
 using System;
 using System.Collections.Generic;
@@ -25,7 +26,7 @@ namespace Rigol_DS1054Z_Control
 {
     public partial class MainWindow : Window
     {
-        public const string AppVersion = "0.1.0";
+        public const string AppVersion = "0.1.1";
 
         /// <summary>How often the trigger status is read while connected, in ms.</summary>
         private const int StatusPollMs = 1000;

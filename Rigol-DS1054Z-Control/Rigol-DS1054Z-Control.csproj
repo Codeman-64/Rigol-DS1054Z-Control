@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <NoWarn>$(NoWarn);NU1701</NoWarn>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Authors>T. Carter</Authors>
     <Product>Rigol DS1054Z Control</Product>
     <ApplicationIcon>app.ico</ApplicationIcon>

@@ -58,7 +58,7 @@
             </GroupBox>
 
             <TextBlock TextWrapping="Wrap" Margin="0,10,0,14" FontSize="11" Foreground="Gray">
-                Released under the MIT License. Provided "as is", without warranty of any kind.
+                Free software under the GNU General Public License v3 or later (GPL-3.0-or-later): you may use, study, share and change it. Provided "as is", without warranty of any kind.
                 This program is not affiliated with or endorsed by RIGOL Technologies.
                 RIGOL is a trademark of RIGOL Technologies.
             </TextBlock>

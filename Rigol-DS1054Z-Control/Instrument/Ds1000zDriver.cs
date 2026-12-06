@@ -2,7 +2,8 @@
 // SCPI commands for the Rigol DS1000Z family (DS1054Z, DS1074Z, DS1104Z and variants):
 // run control, channel / timebase / trigger / acquire settings, measurements,
 // screen-mode and full-memory (RAW) capture, and screenshots.
-// Copyright (c) 2026 T. Carter - MIT License
+// Copyright (C) 2026 T. Carter
+// Free software: GNU General Public License v3 or later (GPL-3.0-or-later). See LICENSE.
 
 using System;
 using System.Collections.Generic;

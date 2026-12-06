@@ -1,7 +1,8 @@
 // Rigol DS1054Z Control - ScpiSession.cs
 // Thin wrapper around a VISA message-based session (USB or LAN), with binary block reads
 // for waveform data and screenshots. Based on the DP832 app's session class.
-// Copyright (c) 2026 T. Carter - MIT License
+// Copyright (C) 2026 T. Carter
+// Free software: GNU General Public License v3 or later (GPL-3.0-or-later). See LICENSE.
 
 using System;
 using System.Collections.Generic;
