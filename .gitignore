@@ -1,0 +1,37 @@
+# Visual Studio / .NET build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm64/
+publish/
+artifacts/
+
+# Visual Studio user files and caches
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.assets.json
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Release ZIPs made by hand
+Rigol-DP832-Control-v*.zip
+
+# Windows
+Thumbs.db
+Desktop.ini

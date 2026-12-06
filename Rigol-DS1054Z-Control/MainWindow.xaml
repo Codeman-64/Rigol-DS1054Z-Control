@@ -1,0 +1,384 @@
+<Window x:Class="Rigol_DS1054Z_Control.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ScottPlot="clr-namespace:ScottPlot.WPF;assembly=ScottPlot.WPF"
+        Title="Rigol DS1054Z Control" Height="900" Width="1280" MinHeight="680" MinWidth="1040"
+        WindowStartupLocation="CenterScreen" Icon="app.ico"
+        Loaded="Window_Loaded" Closing="Window_Closing">
+    <DockPanel>
+
+        <!-- Menu -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="Open save _folder" Click="OpenSaveFolder_Click"/>
+                <MenuItem Header="_Change save folder..." Click="ChangeSaveFolder_Click"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Click="Exit_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Click="About_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Status bar -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Not connected"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="TrigStatusText" Text="Trigger: -" FontWeight="SemiBold"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="CaptureInfoText" Text=""/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <ProgressBar x:Name="TransferBar" Width="160" Height="14" Minimum="0" Maximum="1" Visibility="Collapsed"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <!-- Connection bar -->
+        <Border DockPanel.Dock="Top" Margin="8" Padding="8" BorderBrush="Gray" BorderThickness="1" CornerRadius="6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Instrument" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="ResourceBox" Grid.Column="1" IsEditable="True" MinWidth="280"
+                          ToolTip="Pick a found instrument, or type e.g. TCPIP0::192.168.4.50::5555::SOCKET"/>
+                <Button x:Name="ScanButton" Grid.Column="2" Content="Scan" Width="70" Margin="8,0,0,0" Click="Scan_Click"/>
+                <Button x:Name="ConnectButton" Grid.Column="3" Content="Connect" Width="90" Margin="8,0,0,0" Click="Connect_Click"/>
+            </Grid>
+        </Border>
+
+        <!-- Instrument info -->
+        <GroupBox DockPanel.Dock="Top" Header="Instrument" Margin="8,0,8,4">
+            <Grid Margin="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition/>
+                    <RowDefinition/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Model:" Margin="0,2,8,2"/>
+                <TextBlock x:Name="ModelText" Grid.Column="1" Text="-" FontWeight="SemiBold" Margin="0,2"/>
+                <TextBlock Text="Serial:" Grid.Column="2" Margin="16,2,8,2"/>
+                <TextBlock x:Name="SerialText" Grid.Column="3" Text="-" Margin="0,2"/>
+                <TextBlock Text="Firmware:" Grid.Column="4" Margin="16,2,8,2"/>
+                <TextBlock x:Name="FirmwareText" Grid.Column="5" Text="-" Margin="0,2"/>
+                <TextBlock Text="Bandwidth:" Grid.Row="1" Margin="0,2,8,2"/>
+                <TextBlock x:Name="BandwidthText" Grid.Row="1" Grid.Column="1" Text="-" Margin="0,2"/>
+                <TextBlock Text="Memory depth:" Grid.Row="1" Grid.Column="2" Margin="16,2,8,2"/>
+                <TextBlock x:Name="DepthText" Grid.Row="1" Grid.Column="3" Text="-" Margin="0,2"/>
+                <TextBlock Text="Options:" Grid.Row="1" Grid.Column="4" Margin="16,2,8,2"/>
+                <TextBlock x:Name="OptionsText" Grid.Row="1" Grid.Column="5" Text="-" TextWrapping="Wrap" Margin="0,2"/>
+            </Grid>
+        </GroupBox>
+
+        <!-- Control panel on the right -->
+        <ScrollViewer DockPanel.Dock="Right" Width="280" Margin="0,0,8,8" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="ControlPanel">
+                <StackPanel.Resources>
+                    <Style TargetType="Expander">
+                        <Setter Property="Margin" Value="0,0,0,6"/>
+                        <Setter Property="Padding" Value="6,4,4,4"/>
+                        <Setter Property="BorderBrush" Value="#C8C8C8"/>
+                        <Setter Property="BorderThickness" Value="1"/>
+                    </Style>
+                    <Style x:Key="RowLabel" TargetType="TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Setter Property="Margin" Value="0,3,8,3"/>
+                    </Style>
+                    <Style TargetType="ComboBox">
+                        <Setter Property="Margin" Value="0,2"/>
+                    </Style>
+                </StackPanel.Resources>
+
+                <Expander Header="Run control" IsExpanded="True">
+                    <UniformGrid Columns="3">
+                        <Button x:Name="RunButton" Content="Run" Margin="2" Height="28" Click="Run_Click"
+                                Background="#C8E6C9" ToolTip="Start acquiring (RUN/STOP key, green)"/>
+                        <Button x:Name="StopButton" Content="Stop" Margin="2" Height="28" Click="Stop_Click"
+                                Background="#FFCDD2" ToolTip="Stop acquiring (RUN/STOP key, red)"/>
+                        <Button x:Name="SingleButton" Content="Single" Margin="2" Height="28" Click="Single_Click"
+                                ToolTip="Capture one trigger, then stop"/>
+                        <Button x:Name="ForceButton" Content="Force" Margin="2" Height="28" Click="Force_Click"
+                                ToolTip="Force a trigger now"/>
+                        <Button x:Name="AutoButton" Content="Auto" Margin="2" Height="28" Click="Auto_Click"
+                                ToolTip="Auto setup (changes the scope's settings)"/>
+                        <Button x:Name="ClearButton" Content="Clear" Margin="2" Height="28" Click="Clear_Click"
+                                ToolTip="Clear the scope's display"/>
+                    </UniformGrid>
+                </Expander>
+
+                <Expander Header="Settings sync" IsExpanded="True">
+                    <StackPanel>
+                        <Button x:Name="ReadSettingsButton" Content="Read settings from scope" Height="26" Margin="2"
+                                Click="ReadSettings_Click"
+                                ToolTip="Update every panel below from the scope (use after turning knobs on the scope)"/>
+                        <CheckBox x:Name="FollowKnobsCheck" Content="Follow the scope's knobs (every 3 s)" Margin="2,4,2,0"
+                                  Click="FollowKnobs_Click"
+                                  ToolTip="Re-reads the scope's settings every 3 seconds, so the panels follow the front-panel knobs"/>
+                    </StackPanel>
+                </Expander>
+
+                <Expander x:Name="ChannelExpander" Header="Channel" IsExpanded="True">
+                    <StackPanel>
+                        <UniformGrid Columns="4" Margin="0,0,0,4">
+                            <RadioButton x:Name="ChSel1" Content="CH1" GroupName="ChSel" IsChecked="True" Click="ChannelSelect_Click"
+                                         Style="{StaticResource {x:Type ToggleButton}}" Margin="1" Height="24" FontWeight="Bold"/>
+                            <RadioButton x:Name="ChSel2" Content="CH2" GroupName="ChSel" Click="ChannelSelect_Click"
+                                         Style="{StaticResource {x:Type ToggleButton}}" Margin="1" Height="24" FontWeight="Bold"/>
+                            <RadioButton x:Name="ChSel3" Content="CH3" GroupName="ChSel" Click="ChannelSelect_Click"
+                                         Style="{StaticResource {x:Type ToggleButton}}" Margin="1" Height="24" FontWeight="Bold"/>
+                            <RadioButton x:Name="ChSel4" Content="CH4" GroupName="ChSel" Click="ChannelSelect_Click"
+                                         Style="{StaticResource {x:Type ToggleButton}}" Margin="1" Height="24" FontWeight="Bold"/>
+                        </UniformGrid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <CheckBox x:Name="ChOnCheck" Grid.ColumnSpan="2" Content="Channel on" Margin="0,3" Click="ChOn_Click"/>
+                            <TextBlock Grid.Row="1" Text="Volts/div" Style="{StaticResource RowLabel}"/>
+                            <ComboBox x:Name="ChScaleBox" Grid.Row="1" Grid.Column="1" SelectionChanged="ChScale_Changed"/>
+                            <TextBlock Grid.Row="2" Text="Offset" Style="{StaticResource RowLabel}"/>
+                            <TextBox x:Name="ChOffsetBox" Grid.Row="2" Grid.Column="1" Margin="0,2" KeyDown="ChOffset_KeyDown"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Type a value (e.g. 1.5, -200m, 0) and press Enter. Units: volts."/>
+                            <TextBlock Grid.Row="3" Text="Coupling" Style="{StaticResource RowLabel}"/>
+                            <ComboBox x:Name="ChCouplingBox" Grid.Row="3" Grid.Column="1" SelectionChanged="ChCoupling_Changed">
+                                <ComboBoxItem Content="DC" Tag="DC"/>
+                                <ComboBoxItem Content="AC" Tag="AC"/>
+                                <ComboBoxItem Content="GND" Tag="GND"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="4" Text="Probe" Style="{StaticResource RowLabel}"/>
+                            <ComboBox x:Name="ChProbeBox" Grid.Row="4" Grid.Column="1" SelectionChanged="ChProbe_Changed"
+                                      ToolTip="Must match the switch on the probe itself (1X or 10X)"/>
+                        </Grid>
+                        <CheckBox x:Name="ChBwCheck" Content="20 MHz bandwidth limit" Margin="0,4,0,0" Click="ChBw_Click"/>
+                        <CheckBox x:Name="ChInvertCheck" Content="Invert" Margin="0,3,0,0" Click="ChInvert_Click"/>
+                    </StackPanel>
+                </Expander>
+
+                <Expander Header="Timebase" IsExpanded="True">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Time/div" Style="{StaticResource RowLabel}"/>
+                        <ComboBox x:Name="TimeScaleBox" Grid.Column="1" SelectionChanged="TimeScale_Changed"/>
+                        <TextBlock Grid.Row="1" Text="Delay" Style="{StaticResource RowLabel}"/>
+                        <TextBox x:Name="TimeOffsetBox" Grid.Row="1" Grid.Column="1" Margin="0,2" KeyDown="TimeOffset_KeyDown"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="Horizontal position of the trigger. Type a value (e.g. 0, 200u, -1m) and press Enter. Units: seconds."/>
+                        <TextBlock Grid.Row="2" Text="Sample rate" Style="{StaticResource RowLabel}"/>
+                        <TextBlock x:Name="SampleRateText" Grid.Row="2" Grid.Column="1" Text="-" VerticalAlignment="Center"/>
+                    </Grid>
+                </Expander>
+
+                <Expander Header="Trigger" IsExpanded="True">
+                    <StackPanel>
+                        <TextBlock x:Name="TrigModeText" Text="" TextWrapping="Wrap" Foreground="#B71C1C" Margin="0,0,0,4"
+                                   Visibility="Collapsed"/>
+                        <Button x:Name="TrigEdgeButton" Content="Switch to edge trigger" Height="24" Margin="0,0,0,4"
+                                Click="TrigEdge_Click" Visibility="Collapsed"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="Source" Style="{StaticResource RowLabel}"/>
+                            <ComboBox x:Name="TrigSourceBox" Grid.Column="1" SelectionChanged="TrigSource_Changed">
+                                <ComboBoxItem Content="CH1" Tag="CHAN1"/>
+                                <ComboBoxItem Content="CH2" Tag="CHAN2"/>
+                                <ComboBoxItem Content="CH3" Tag="CHAN3"/>
+                                <ComboBoxItem Content="CH4" Tag="CHAN4"/>
+                                <ComboBoxItem Content="AC line" Tag="AC"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="1" Text="Slope" Style="{StaticResource RowLabel}"/>
+                            <ComboBox x:Name="TrigSlopeBox" Grid.Row="1" Grid.Column="1" SelectionChanged="TrigSlope_Changed">
+                                <ComboBoxItem Content="Rising" Tag="POS"/>
+                                <ComboBoxItem Content="Falling" Tag="NEG"/>
+                                <ComboBoxItem Content="Either" Tag="RFAL"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="2" Text="Level" Style="{StaticResource RowLabel}"/>
+                            <TextBox x:Name="TrigLevelBox" Grid.Row="2" Grid.Column="1" Margin="0,2" KeyDown="TrigLevel_KeyDown"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Type a value (e.g. 1.5, 200m) and press Enter. Units: volts."/>
+                            <TextBlock Grid.Row="3" Text="Sweep" Style="{StaticResource RowLabel}"/>
+                            <ComboBox x:Name="TrigSweepBox" Grid.Row="3" Grid.Column="1" SelectionChanged="TrigSweep_Changed">
+                                <ComboBoxItem Content="Auto" Tag="AUTO"/>
+                                <ComboBoxItem Content="Normal" Tag="NORM"/>
+                                <ComboBoxItem Content="Single" Tag="SING"/>
+                            </ComboBox>
+                            <TextBlock Grid.Row="4" Text="Coupling" Style="{StaticResource RowLabel}"/>
+                            <ComboBox x:Name="TrigCouplingBox" Grid.Row="4" Grid.Column="1" SelectionChanged="TrigCoupling_Changed">
+                                <ComboBoxItem Content="DC" Tag="DC"/>
+                                <ComboBoxItem Content="AC" Tag="AC"/>
+                                <ComboBoxItem Content="LF reject" Tag="LFR"/>
+                                <ComboBoxItem Content="HF reject" Tag="HFR"/>
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+
+                <Expander Header="Acquire" IsExpanded="False">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition/><RowDefinition/><RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Mode" Style="{StaticResource RowLabel}"/>
+                        <ComboBox x:Name="AcqTypeBox" Grid.Column="1" SelectionChanged="AcqType_Changed">
+                            <ComboBoxItem Content="Normal" Tag="NORM"/>
+                            <ComboBoxItem Content="Average" Tag="AVER"/>
+                            <ComboBoxItem Content="Peak detect" Tag="PEAK"/>
+                            <ComboBoxItem Content="High resolution" Tag="HRES"/>
+                        </ComboBox>
+                        <TextBlock Grid.Row="1" Text="Averages" Style="{StaticResource RowLabel}"/>
+                        <ComboBox x:Name="AcqAvgBox" Grid.Row="1" Grid.Column="1" SelectionChanged="AcqAvg_Changed"/>
+                        <TextBlock Grid.Row="2" Text="Memory depth" Style="{StaticResource RowLabel}"/>
+                        <ComboBox x:Name="AcqDepthBox" Grid.Row="2" Grid.Column="1" SelectionChanged="AcqDepth_Changed"
+                                  ToolTip="The choices depend on how many channels are on. Changing it puts the scope into RUN."/>
+                    </Grid>
+                </Expander>
+
+                <Expander Header="Capture full memory" IsExpanded="True">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="2,0,2,4">
+                            <TextBlock Text="Channel" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="MemChannelBox" Width="70" SelectedIndex="0">
+                                <ComboBoxItem Content="CH1"/>
+                                <ComboBoxItem Content="CH2"/>
+                                <ComboBoxItem Content="CH3"/>
+                                <ComboBoxItem Content="CH4"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <UniformGrid Columns="2">
+                            <Button x:Name="MemCaptureButton" Content="Capture" Height="28" Margin="2" Click="MemCapture_Click"
+                                    ToolTip="Stops the scope and reads the channel's whole memory (up to 24 Mpts)"/>
+                            <Button x:Name="MemCancelButton" Content="Cancel" Height="28" Margin="2" Click="MemCancel_Click"
+                                    IsEnabled="False"/>
+                        </UniformGrid>
+                        <CheckBox x:Name="MemRunAfterCheck" Content="Press Run on the scope afterwards" IsChecked="True"
+                                  Margin="2,4,2,0"
+                                  ToolTip="A full-memory capture stops the scope. Tick this to start it again when the capture ends or is cancelled."/>
+                        <TextBlock x:Name="MemInfoText" Text="" TextWrapping="Wrap" Margin="2,4,2,0" Foreground="#555"/>
+                    </StackPanel>
+                </Expander>
+
+                <Expander Header="Capture screen (1200 points)" IsExpanded="True">
+                    <StackPanel>
+                        <UniformGrid Columns="2">
+                            <Button x:Name="CaptureButton" Content="Capture now" Height="28" Margin="2" Click="Capture_Click"
+                                    ToolTip="Read every channel that is on, as shown on the scope's screen"/>
+                            <ToggleButton x:Name="LiveButton" Content="Live" Height="28" Margin="2" Click="Live_Click"
+                                          ToolTip="Capture over and over until switched off"/>
+                        </UniformGrid>
+                        <StackPanel Orientation="Horizontal" Margin="2,4,2,0">
+                            <TextBlock Text="Live every" VerticalAlignment="Center"/>
+                            <TextBox x:Name="LiveIntervalBox" Width="50" Margin="6,0" Text="0.5"
+                                     VerticalContentAlignment="Center" LostFocus="LiveInterval_LostFocus"/>
+                            <TextBlock Text="s" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Expander>
+
+                <Expander x:Name="SaveExpander" Header="Save" IsExpanded="True">
+                    <StackPanel>
+                        <Button x:Name="SaveCsvButton" Content="Save waveform CSV..." Height="26" Margin="2"
+                                Click="SaveCsv_Click" IsEnabled="False"
+                                ToolTip="Saves what the Waveform tab is showing (screen capture or full memory)"/>
+                        <Button x:Name="SavePlotButton" Content="Save plot PNG..." Height="26" Margin="2"
+                                Click="SavePlot_Click" IsEnabled="False"/>
+                    </StackPanel>
+                </Expander>
+
+                <Expander Header="Screenshot" IsExpanded="True">
+                    <StackPanel>
+                        <Button x:Name="ScreenshotButton" Content="Take screenshot" Height="28" Margin="2"
+                                Click="Screenshot_Click" ToolTip="Copy the scope's screen to the PC"/>
+                        <CheckBox x:Name="AutoSaveShotCheck" Content="Save to the save folder" Margin="2,4,2,0" IsChecked="True"/>
+                        <CheckBox x:Name="CopyShotCheck" Content="Copy to clipboard" Margin="2,2,2,0"/>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Main area -->
+        <TabControl x:Name="MainTabs" Margin="8,0,8,8">
+            <TabItem Header="Waveform">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" BorderBrush="#C8C8C8" BorderThickness="0,1,0,0" Padding="4,6,4,2">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Top">
+                                <TextBlock Text="Measure" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <ComboBox x:Name="MeasChannelBox" Width="62" SelectedIndex="0" SelectionChanged="MeasChannel_Changed">
+                                    <ComboBoxItem Content="CH1"/>
+                                    <ComboBoxItem Content="CH2"/>
+                                    <ComboBoxItem Content="CH3"/>
+                                    <ComboBoxItem Content="CH4"/>
+                                </ComboBox>
+                                <Button x:Name="MeasureButton" Content="Read" Width="54" Margin="6,0,0,0" Click="Measure_Click"
+                                        ToolTip="Ask the scope for its built-in measurements on this channel"/>
+                                <CheckBox x:Name="MeasAutoCheck" Content="Auto" VerticalAlignment="Center" Margin="8,0,12,0"
+                                          ToolTip="Read the measurements again every 3 seconds, and after each Live capture"/>
+                            </StackPanel>
+                            <WrapPanel x:Name="MeasPanel" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </Border>
+                    <ScottPlot:WpfPlot x:Name="WavePlot"/>
+                </DockPanel>
+            </TabItem>
+            <TabItem x:Name="ScreenshotTab" Header="Screenshot">
+                <Grid Background="#202020">
+                    <Image x:Name="ScreenshotImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Margin="8"/>
+                    <TextBlock x:Name="NoShotText" Text="No screenshot yet" Foreground="Gray"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Console and log">
+                <DockPanel Margin="4">
+                    <Grid DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="CommandBox" FontFamily="Consolas" IsEnabled="False" KeyDown="CommandBox_KeyDown"
+                                 ToolTip="Type a SCPI command. A command ending in ? is a query. Up/Down for history."/>
+                        <Button x:Name="SendButton" Grid.Column="1" Content="Send" Width="70" Margin="6,0,0,0"
+                                IsEnabled="False" Click="Send_Click"/>
+                        <Button Grid.Column="2" Content="Clear log" Width="80" Margin="6,0,0,0" Click="ClearLog_Click"/>
+                    </Grid>
+                    <TextBox x:Name="LogBox" FontFamily="Consolas" IsReadOnly="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto"/>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
